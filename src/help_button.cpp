@@ -33,7 +33,7 @@
 
 #include <libaegisub/exception.h>
 
-#include <algorithm>
+#include <cstring>
 
 static const char *pages[][2] = {
 	{"Attachment Manager", "Attachment_Manager"},
@@ -48,7 +48,7 @@ static const char *pages[][2] = {
 	{"Paste Over", "Paste_Over"},
 	{"Properties", "Properties"},
 	{"Resample resolution", "Resolution_Resampler"},
-	{"Resolution and matrix", "Resolution_and_Matrix"},
+	{"Resolution and Matrix", "Resolution_and_Matrix"},
 	{"Shift Times", "Shift_Times"},
 	{"Select Lines", "Select_Lines"},
 	{"Spell Checker", "Spell_Checker"},
@@ -62,10 +62,11 @@ static const char *pages[][2] = {
 
 namespace {
 	const char *url(const char *page) {
-		auto it = std::lower_bound(std::begin(pages), std::end(pages), page, [](const char *pair[], const char *page) {
-			return strcmp(pair[0], page) < 0;
-		});
-		return it == std::end(pages) ? nullptr : (*it)[1];
+		for (auto const& [id, path] : pages) {
+			if (strcmp(id, page) == 0)
+				return path;
+		}
+		return nullptr;
 	}
 }
 
