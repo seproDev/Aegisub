@@ -108,8 +108,13 @@ struct subtitle_find_next final : public Command {
 
 	void operator()(agi::Context *c) override {
 		c->videoController->Stop();
-		if (!c->search->FindNext())
-			ShowSearchReplaceDialog(c, false);
+		try {
+			if (!c->search->FindNext())
+				ShowSearchReplaceDialog(c, false);
+		}
+		catch (std::exception const& e) {
+			wxMessageBox(to_wx(e.what()), _("Error"), wxOK | wxICON_ERROR | wxCENTER, c->parent);
+		}
 	}
 };
 
