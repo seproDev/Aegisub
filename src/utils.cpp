@@ -286,7 +286,9 @@ agi::fs::path SaveFileSelector(agi::Context *c, wxString const& message, std::st
 }
 
 wxString LocalizedLanguageName(wxString const& lang) {
-	icu::Locale iculoc(lang.c_str());
+	// ICU has no name for sr_RS@latin, but it does for the language tag sr-Latn-RS
+	auto info = wxLocale::FindLanguageInfo(lang);
+	icu::Locale iculoc((info ? info->LocaleTag : lang).c_str());
 	if (!iculoc.isBogus()) {
 		icu::UnicodeString ustr;
 		iculoc.getDisplayName(iculoc, ustr);
@@ -299,7 +301,7 @@ wxString LocalizedLanguageName(wxString const& lang) {
 #endif
 	}
 
-	if (auto info = wxLocale::FindLanguageInfo(lang))
+	if (info)
 		return info->Description;
 	return lang;
 }
