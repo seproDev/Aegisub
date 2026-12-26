@@ -195,8 +195,8 @@ void DialogSelection::Process(wxCommandEvent& event) {
 			apply_to_comments->IsChecked(), apply_to_dialogue->IsChecked(),
 			dialogue_field->GetSelection(), con->ass.get());
 	}
-	catch (agi::Exception const&) {
-		if (event.GetId() == wxID_OK) Close();
+	catch (std::exception const& e) {
+		wxMessageBox(to_wx(e.what()), _("Error"), wxOK | wxICON_ERROR | wxCENTER, this);
 		return;
 	}
 
