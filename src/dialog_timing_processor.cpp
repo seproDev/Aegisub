@@ -349,7 +349,7 @@ std::vector<AssDialogue*> DialogTimingProcessor::SortDialogues() {
 	for (auto diag : sorted) {
 		if (diag->Start > diag->End) {
 			wxMessageBox(
-				fmt_tl("One of the lines in the file (%i) has negative duration. Aborting.", diag->Row),
+				fmt_tl("One of the lines in the file (%i) has negative duration. Aborting.", diag->Row + 1),
 				_("Invalid script"),
 				wxOK | wxICON_ERROR | wxCENTER);
 			sorted.clear();

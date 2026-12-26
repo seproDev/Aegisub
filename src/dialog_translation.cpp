@@ -236,7 +236,7 @@ bool DialogTranslation::PrevBlock() {
 }
 
 void DialogTranslation::UpdateDisplay() {
-	line_number_display->SetLabel(fmt_tl("Current line: %d/%d", active_line->Row, line_count));
+	line_number_display->SetLabel(fmt_tl("Current line: %d/%d", active_line->Row + 1, line_count));
 
 	original_text->SetReadOnly(false);
 	original_text->ClearAll();
