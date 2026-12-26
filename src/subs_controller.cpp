@@ -178,7 +178,7 @@ ProjectProperties SubsController::Load(agi::fs::path const& filename, const char
 	// Push the initial state of the file onto the undo stack
 	undo_stack.clear();
 	redo_stack.clear();
-	autosaved_commit_id = saved_commit_id = commit_id + 1;
+	autosaved_commit_id = saved_commit_id = next_commit_id;
 	context->ass->Commit("", AssFile::COMMIT_NEW);
 
 	// Save backup of file
@@ -227,7 +227,7 @@ void SubsController::Save(agi::fs::path const& filename, const char *encoding) {
 void SubsController::Close() {
 	undo_stack.clear();
 	redo_stack.clear();
-	autosaved_commit_id = saved_commit_id = commit_id + 1;
+	autosaved_commit_id = saved_commit_id = next_commit_id;
 	filename.clear();
 	AssFile blank;
 	blank.swap(*context->ass);
