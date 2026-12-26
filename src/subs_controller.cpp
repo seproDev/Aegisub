@@ -322,6 +322,7 @@ void SubsController::OnCommit(AssFileCommit c) {
 					break;
 				}
 			}
+			undo_stack.back().commit_id = commit_id;
 			*c.commit_id = commit_id;
 			return;
 		}
