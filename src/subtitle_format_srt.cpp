@@ -44,6 +44,7 @@
 #include <libaegisub/format.h>
 #include <libaegisub/of_type_adaptor.h>
 
+#include <algorithm>
 #include <boost/algorithm/string/case_conv.hpp>
 #include <boost/algorithm/string/predicate.hpp>
 #include <boost/algorithm/string/replace.hpp>
@@ -439,6 +440,8 @@ bool SRTSubtitleFormat::CanSave(const AssFile *file) const {
 			return false;
 
 		auto blocks = line.ParseTags();
+		if (std::ranges::any_of(blocks, [](auto const& block) { return block->GetType() == AssBlockType::COMMENT; }))
+			return false;
 		for (auto ovr : blocks | agi::of_type<AssDialogueBlockOverride>()) {
 			// Verify that all overrides used are supported
 			for (auto const& tag : ovr->Tags) {
