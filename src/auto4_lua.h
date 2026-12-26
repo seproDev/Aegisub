@@ -157,7 +157,7 @@ namespace Automation4 {
 		LuaProgressSink(lua_State *L, ProgressSink *ps, bool allow_config_dialog = true);
 		~LuaProgressSink();
 
-		static ProgressSink* GetObjPointer(lua_State *L, int idx);
+		static ProgressSink* GetObjPointer(lua_State *L);
 	};
 
 	/// Base class for controls in dialogs

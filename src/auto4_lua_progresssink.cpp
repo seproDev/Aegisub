@@ -44,14 +44,6 @@
 using namespace agi::lua;
 
 namespace {
-	template<lua_CFunction fn>
-	void set_field_to_closure(lua_State *L, const char *name, int ps_idx = -3)
-	{
-		lua_pushvalue(L, ps_idx);
-		lua_pushcclosure(L, exception_wrapper<fn>, 1);
-		lua_setfield(L, -2, name);
-	}
-
 	void set_field_to_nil(lua_State *L, int idx, const char *name)
 	{
 		lua_pushnil(L);
@@ -76,29 +68,29 @@ namespace Automation4 {
 
 		// Create aegisub.progress table
 		lua_createtable(L, 0, 5);
-		set_field_to_closure<LuaSetProgress>(L, "set");
-		set_field_to_closure<LuaSetTask>(L, "task");
-		set_field_to_closure<LuaSetTitle>(L, "title");
-		set_field_to_closure<LuaGetCancelled>(L, "is_cancelled");
+		set_field<LuaSetProgress>(L, "set");
+		set_field<LuaSetTask>(L, "task");
+		set_field<LuaSetTitle>(L, "title");
+		set_field<LuaGetCancelled>(L, "is_cancelled");
 		lua_setfield(L, -2, "progress");
 
 		// Create aegisub.debug table
 		lua_createtable(L, 0, 4);
-		set_field_to_closure<LuaDebugOut>(L, "out");
+		set_field<LuaDebugOut>(L, "out");
 		lua_setfield(L, -2, "debug");
 
 		// Set aegisub.log
-		set_field_to_closure<LuaDebugOut>(L, "log", -2);
+		set_field<LuaDebugOut>(L, "log");
 
 		if (allow_config_dialog) {
 			lua_createtable(L, 0, 3);
-			set_field_to_closure<LuaDisplayDialog>(L, "display");
-			set_field_to_closure<LuaDisplayOpenDialog>(L, "open");
-			set_field_to_closure<LuaDisplaySaveDialog>(L, "save");
+			set_field<LuaDisplayDialog>(L, "display");
+			set_field<LuaDisplayOpenDialog>(L, "open");
+			set_field<LuaDisplaySaveDialog>(L, "save");
 			lua_setfield(L, -2, "dialog");
 		}
 
-		// reference so other objects can also find the progress sink
+		// GetObjPointer gets the progress sink from here
 		lua_pushvalue(L, -2);
 		lua_setfield(L, LUA_REGISTRYINDEX, "progress_sink");
 
@@ -118,39 +110,43 @@ namespace Automation4 {
 		set_field_to_nil(L, LUA_REGISTRYINDEX, "progress_sink");
 	}
 
-	ProgressSink* LuaProgressSink::GetObjPointer(lua_State *L, int idx)
+	ProgressSink* LuaProgressSink::GetObjPointer(lua_State *L)
 	{
-		assert(lua_type(L, idx) == LUA_TUSERDATA);
-		return *((ProgressSink**)lua_touserdata(L, idx));
+		// Scripts can keep our functions for longer than the progress sink exists
+		lua_getfield(L, LUA_REGISTRYINDEX, "progress_sink");
+		auto ud = static_cast<ProgressSink **>(lua_touserdata(L, -1));
+		lua_pop(L, 1);
+		if (!ud) error(L, "This function is only available while a macro or filter is running");
+		return *ud;
 	}
 
 	int LuaProgressSink::LuaSetProgress(lua_State *L)
 	{
-		GetObjPointer(L, lua_upvalueindex(1))->SetProgress(lua_tonumber(L, 1), 100);
+		GetObjPointer(L)->SetProgress(lua_tonumber(L, 1), 100);
 		return 0;
 	}
 
 	int LuaProgressSink::LuaSetTask(lua_State *L)
 	{
-		GetObjPointer(L, lua_upvalueindex(1))->SetMessage(check_string(L, 1));
+		GetObjPointer(L)->SetMessage(check_string(L, 1));
 		return 0;
 	}
 
 	int LuaProgressSink::LuaSetTitle(lua_State *L)
 	{
-		GetObjPointer(L, lua_upvalueindex(1))->SetTitle(check_string(L, 1));
+		GetObjPointer(L)->SetTitle(check_string(L, 1));
 		return 0;
 	}
 
 	int LuaProgressSink::LuaGetCancelled(lua_State *L)
 	{
-		lua_pushboolean(L, GetObjPointer(L, lua_upvalueindex(1))->IsCancelled());
+		lua_pushboolean(L, GetObjPointer(L)->IsCancelled());
 		return 1;
 	}
 
 	int LuaProgressSink::LuaDebugOut(lua_State *L)
 	{
-		ProgressSink *ps = GetObjPointer(L, lua_upvalueindex(1));
+		ProgressSink *ps = GetObjPointer(L);
 
 		// Check trace level
 		if (lua_type(L, 1) == LUA_TNUMBER) {
@@ -189,7 +185,7 @@ namespace Automation4 {
 
 	int LuaProgressSink::LuaDisplayDialog(lua_State *L)
 	{
-		ProgressSink *ps = GetObjPointer(L, lua_upvalueindex(1));
+		ProgressSink *ps = GetObjPointer(L);
 
 		LuaDialog dlg(L, true); // magically creates the config dialog structure etc
 		ps->ShowDialog(&dlg);
@@ -200,6 +196,7 @@ namespace Automation4 {
 
 	int LuaProgressSink::LuaDisplayOpenDialog(lua_State *L)
 	{
+		GetObjPointer(L); // throws if there is no progress sink
 		wxString message(check_wxstring(L, 1));
 		wxString dir(check_wxstring(L, 2));
 		wxString file(check_wxstring(L, 3));
@@ -236,7 +233,7 @@ namespace Automation4 {
 
 	int LuaProgressSink::LuaDisplaySaveDialog(lua_State *L)
 	{
-		ProgressSink *ps = GetObjPointer(L, lua_upvalueindex(1));
+		ProgressSink *ps = GetObjPointer(L);
 		wxString message(check_wxstring(L, 1));
 		wxString dir(check_wxstring(L, 2));
 		wxString file(check_wxstring(L, 3));
