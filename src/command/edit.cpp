@@ -1109,7 +1109,7 @@ void split_lines(agi::Context *c, Func&& set_time) {
 	c->ass->Commit(_("split"), AssFile::COMMIT_DIAG_ADDREM | AssFile::COMMIT_DIAG_FULL);
 }
 
-struct edit_line_split_estimate final : public validate_video_and_sel_nonempty {
+struct edit_line_split_estimate final : public validate_sel_nonempty {
 	CMD_NAME("edit/line/split/estimate")
 	STR_MENU("Split at cursor (estimate times)")
 	STR_DISP("Split at cursor (estimate times)")
