@@ -320,9 +320,10 @@ void Project::DoLoadAudio(agi::fs::path const& path, bool quiet) {
 	if (!progress)
 		progress = new DialogProgress(context->parent);
 
+	std::unique_ptr<agi::AudioProvider> provider;
 	try {
 		try {
-			audio_provider = GetAudioProvider(path, *context->path, progress);
+			provider = GetAudioProvider(path, *context->path, progress);
 		}
 		catch (agi::UserCancelException const&) { return; }
 		catch (...) {
@@ -347,6 +348,10 @@ void Project::DoLoadAudio(agi::fs::path const& path, bool quiet) {
 	catch (agi::Exception const& e) {
 		return ShowError(e.GetMessage());
 	}
+
+	// The audio player uses the old provider until it is told about the new one,
+	// so keep it alive for that long
+	audio_provider.swap(provider);
 
 	SetPath(audio_file, "?audio", "Audio", path);
 	AnnounceAudioProviderModified(audio_provider.get());
