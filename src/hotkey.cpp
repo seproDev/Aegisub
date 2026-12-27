@@ -99,12 +99,14 @@ void init() {
 	}
 
 	if (boost::find(migrations, "duplicate -> split") == end(migrations)) {
-		auto hk_map = hotkey::inst->GetHotkeyMap();
-		for (auto const& hotkey : boost::make_iterator_range(hk_map.equal_range("edit/line/duplicate/shift"))) {
+		// Don't iterate over hk_map, new entries can end up in the range being iterated over
+		auto const& old_map = hotkey::inst->GetHotkeyMap();
+		auto hk_map = old_map;
+		for (auto const& hotkey : boost::make_iterator_range(old_map.equal_range("edit/line/duplicate/shift"))) {
 			auto combo = agi::hotkey::Combo(hotkey.second.Context(), "edit/line/split/before", hotkey.second.Str());
 			hk_map.emplace(combo.CmdName(), combo);
 		}
-		for (auto const& hotkey : boost::make_iterator_range(hk_map.equal_range("edit/line/duplicate/shift_back"))) {
+		for (auto const& hotkey : boost::make_iterator_range(old_map.equal_range("edit/line/duplicate/shift_back"))) {
 			auto combo = agi::hotkey::Combo(hotkey.second.Context(), "edit/line/split/after", hotkey.second.Str());
 			hk_map.emplace(combo.CmdName(), combo);
 		}
